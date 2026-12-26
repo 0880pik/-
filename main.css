@@ -1,0 +1,26 @@
+export function claimLeadership(state,houseId){
+ const house=state.houses.find(h=>h.id===houseId);
+ if(!house)return "UNKNOWN HOUSE";
+ if(!state.player.alive)return "MESSIAH STATUS LOST";
+ if(state.player.house===houseId)return "YOU ALREADY HOLD THIS HOUSE";
+ const odds=Math.max(.18,Math.min(.82,.48+(state.player.credits-40)/250+(state.player.tech*.035)+(100-house.strength)*.002));
+ if(Math.random()<odds){house.leader="PLAYER MESSIAH";house.strength=Math.min(100,house.strength+4);state.player.house=houseId;return `SUCCESS // ${house.name} recognizes your claim. You are now its head.`;}
+ house.strength=Math.min(100,house.strength+2);return `FAILED // ${house.name} rejects the succession claim. Influence pressure rises.`;
+}
+export function applyPolicy(state,houseId,policy){
+ const house=state.houses.find(h=>h.id===houseId);if(!house)return false;
+ house.policy=policy;
+ if(policy==="sanctions")state.market.stability=Math.max(20,state.market.stability-4);
+ if(policy==="embargo")state.market.stability=Math.max(20,state.market.stability-8);
+ return true;
+}
+export function assassinationEvent(state){
+ if(!state.player.alive)return "NO MESSIAH // event ignored.";
+ const danger=state.player.house?0.12:0.2;
+ if(Math.random()<danger){state.player.alive=false;state.gameOver=true;return "SUCCESSION ALERT // the Messiah is dead. Campaign defeat.";}
+ return "SECURITY REPORT // assassination attempt foiled. Political stability reduced.";
+}
+export function resolveDefeat(state,houseId){
+ const h=state.houses.find(x=>x.id===houseId);if(!h)return;
+ if(state.player.house===houseId){state.player.house=null;state.gameOver=true;}
+}
